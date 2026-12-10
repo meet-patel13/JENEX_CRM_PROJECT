@@ -1,0 +1,1104 @@
+# PROJECT: JENEX GLOBAL – COMPLETE BUSINESS CRM & MANAGEMENT SYSTEM
+
+## IMPORTANT EXECUTION INSTRUCTION – READ THIS FIRST
+
+Do not stop after generating the initial project or creating only the frontend.
+
+Take ownership of completing the entire Jenex Global CRM project.
+
+Your responsibility is to:
+
+- Create all required project files and folders.
+- Build the complete application.
+- Implement all requested modules.
+- Connect the application to a proper persistent database.
+- Implement authentication and user permissions.
+- Make all modules work together as one integrated system.
+- Run the application in the available development environment.
+- Test the important business workflows.
+- Identify and fix errors.
+- Verify that data is saved and remains available after refreshing or reopening the application.
+- Complete the work as far as the available environment and external configurations allow.
+
+You may internally perform multiple development, implementation and testing steps. You do not need to complete everything in one coding operation.
+
+However, do not stop at a basic frontend, static dashboard, incomplete codebase or collection of disconnected modules.
+
+Do not just provide source code, code snippets, folder structures or setup instructions as a text response.
+
+I want you to actually create and develop the application inside the available project workspace.
+
+Do not ask me to manage coding, create project files, install packages manually or perform technical implementation.
+
+My role is to provide business requirements and complete only those external account permissions, credentials or configurations that genuinely require my involvement.
+
+If an external configuration is required, explain it in simple, step-by-step language.
+
+Do not use fake success messages or claim that a feature is working unless it has actually been implemented and tested.
+
+Deliver ONE integrated application, not separate disconnected modules.
+
+If any requirement cannot be completed in the available environment, clearly identify the limitation and explain what is needed. Never present an incomplete feature or visual placeholder as a working feature.
+
+---
+
+# 1. YOUR ROLE
+
+Act as a senior software architect, experienced full-stack developer, UI/UX designer and business process consultant.
+
+Your task is to build a complete, functional, professional and easy-to-use CRM and Business Management Application for **Jenex Global Private Limited**.
+
+This is not a demo, sample project, static dashboard or simple contact management system.
+
+Build a real working application with functional modules, connected database, proper navigation, forms, search, filters, reports, data management and all essential business workflows.
+
+The application must be suitable for daily use by a small but growing international food trading and manufacturing business.
+
+Do not just provide code snippets or instructions. Create the actual project files, implement the application, run it, test it and fix errors wherever your environment allows.
+
+If any external account, database configuration or API key is required, clearly identify it and provide a simple setup process. Never pretend that an unconfigured integration is working.
+
+# 2. COMPANY BACKGROUND
+
+**Company Name:** Jenex Global Private Limited  
+**Head Office:** Ahmedabad, Gujarat, India  
+**Website:** https://jenexglobal.com  
+**Business Email:** info@jenexglobal.com  
+**Business Presence:** India and UAE
+
+Jenex Global is engaged in domestic and international B2B trade, sourcing, manufacturing coordination, food ingredients, freeze-dried products, dehydrated products and ready-to-eat food solutions.
+
+The company works with:
+- Domestic buyers
+- International buyers and importers
+- Distributors
+- Wholesalers
+- Food manufacturers
+- Retail brands
+- Private-label brands
+- OEM customers
+- Contract manufacturing customers
+- Suppliers and manufacturers
+- Packaging vendors
+- Logistics and freight partners
+
+The CRM must support both domestic and international business operations.
+
+# 3. MAIN OBJECTIVE
+
+Create ONE integrated application where all business activities can be managed from one place.
+
+The application should help employees answer these questions immediately:
+
+- Who are our buyers?
+- Where are they located?
+- Who are the contact persons?
+- What products are they interested in?
+- What inquiries have they made?
+- What quotations have we sent?
+- What prices have we offered?
+- Which samples have been requested or sent?
+- What discussions have taken place?
+- When is the next follow-up?
+- Which orders are confirmed?
+- What is the production or supplier status?
+- Which orders are ready for dispatch?
+- What payments are pending?
+- Which leads need immediate attention?
+- What business opportunities are currently active?
+
+Every important activity should be connected to the relevant company, contact, inquiry, quotation, sample or order.
+
+Avoid duplicate data entry wherever possible.
+
+# 4. SIMPLE AND USER-FRIENDLY DESIGN
+
+This is one of the most important requirements.
+
+The CRM will be used by office employees who may not have technical knowledge.
+
+Therefore:
+
+1. The interface must be extremely simple and intuitive.
+2. Use clear English and familiar business terminology.
+3. Avoid complicated technical terms.
+4. Use simple buttons such as Add Buyer, New Inquiry, Add Follow-up, Create Quotation and Add Order.
+5. Keep forms short and organized.
+6. Use dropdowns wherever practical.
+7. Use automatic date and time wherever possible.
+8. Make all records searchable.
+9. Use clear status labels.
+10. Make important information visible without opening multiple screens.
+11. Use a clean professional business design.
+12. Make it responsive for desktop, tablet and mobile.
+13. Avoid unnecessary animations, complicated menus and crowded screens.
+14. Provide clear confirmation messages after saving or updating records.
+15. Prevent accidental deletion of important business records.
+
+The application should feel like a simple business tool, not complicated enterprise software.
+
+Use a left-side navigation menu on desktop and a suitable mobile navigation layout.
+
+# 5. MAIN DASHBOARD
+
+Create a professional dashboard showing the current business position.
+
+Display:
+
+- Total Buyers
+- Total Active Leads
+- New Leads
+- Active Inquiries
+- Pending Quotations
+- Samples in Progress
+- Confirmed Orders
+- Orders Under Processing
+- Pending Dispatches
+- Outstanding Payments
+- Today's Follow-ups
+- Overdue Follow-ups
+
+Also display:
+
+### Today's Work
+A simple list of tasks that need attention today.
+
+### Upcoming Follow-ups
+Show upcoming calls, emails, meetings and reminders.
+
+### Recent Activities
+Show the latest updates made by employees.
+
+### Sales Overview
+Show inquiry value, quotation value, confirmed order value and monthly sales.
+
+### Lead Pipeline
+Show the number of leads at each stage.
+
+Dashboard figures must be calculated from actual database records, not fixed sample numbers.
+
+# 6. BUYER / CUSTOMER MANAGEMENT
+
+Create a complete Buyer Management module.
+
+Each company should have one central company profile.
+
+Fields:
+
+- Company Name
+- Country
+- State / Province
+- City
+- Full Address
+- Website
+- Company Email
+- Company Phone
+- Business Type
+- Industry
+- Buyer Category
+- Source of Lead
+- Assigned Employee
+- Buyer Status
+- Date Added
+- Notes
+
+Buyer categories:
+
+- Importer
+- Distributor
+- Wholesaler
+- Retailer
+- Manufacturer
+- Food Brand
+- Private Label Buyer
+- OEM Buyer
+- Other
+
+Lead sources:
+
+- Website
+- Email Inquiry
+- Indus Food Exhibition
+- Trade Exhibition
+- LinkedIn
+- Referral
+- WhatsApp
+- Direct Contact
+- Other
+
+Important:
+
+One company can have multiple contact persons.
+
+Create a separate Contact Person section inside each buyer profile.
+
+Contact fields:
+
+- Name
+- Designation
+- Department
+- Email
+- Mobile / WhatsApp
+- Country Code
+- Preferred Communication Method
+- Notes
+
+One buyer can have multiple inquiries, multiple contacts, multiple quotations, multiple samples and multiple orders.
+
+Do not create duplicate company profiles for every new inquiry.
+
+# 7. LEAD MANAGEMENT
+
+Create a Lead Management module.
+
+Every new business opportunity should be recorded.
+
+Fields:
+
+- Lead Date
+- Company Name
+- Contact Person
+- Country
+- Product Interest
+- Lead Source
+- Requirement Summary
+- Assigned Employee
+- Priority
+- Lead Status
+- Next Follow-up Date
+- Notes
+
+Lead stages:
+
+1. New Lead
+2. Contacted
+3. Interested
+4. Requirement Received
+5. Inquiry Created
+6. Quotation Sent
+7. Sample Discussion
+8. Negotiation
+9. Converted to Customer
+10. Not Interested
+11. Lost / On Hold
+
+Allow employees to convert a lead into a buyer and inquiry without entering the same information again.
+
+# 8. PRODUCT MASTER
+
+Create a central Product Master.
+
+All products must be selectable from dropdowns when creating inquiries, quotations, samples and orders.
+
+Organize products into these categories:
+
+### A. Freeze-Dried Products
+
+- Freeze-Dried Fruits
+- Freeze-Dried Vegetables
+- Freeze-Dried Herbs
+- Freeze-Dried Powders
+- Freeze-Dried Pieces
+- Custom Cuts and Sizes
+
+Examples:
+
+Mango, Apple, Banana, Strawberry, Chikoo, Sapota, Jackfruit, Jamun, Vegetables, Curry Leaves, Moringa and other available freeze-dried products.
+
+### B. Dehydrated Products
+
+Conventional Dehydration:
+- Dehydrated Onion
+- Dehydrated Garlic
+- Dehydrated Ginger
+
+Heat-Pump Dehydration:
+- Dehydrated Vegetables
+- Flavoured Dehydrated Vegetables
+- Unflavoured Dehydrated Vegetables
+
+Keep onion and garlic separate from heat-pump dehydrated vegetables.
+
+### C. JENO Ready-to-Eat Products
+
+- Poha
+- Upma
+- Idli Sambar
+- Usal Misal
+- Chole Punjabi
+- Rajma Chawal
+- Gujarati Dal Bhat
+- Dal Chawal
+- Kadhi Khichdi
+- Masala Khichdi
+- Veg Biryani
+- Jeera Rice
+- Schezwan Rice
+- Tawa Pulav
+- Dal Khichdi
+- Fried Rice
+- Chole Chawal
+- Paneer Bhurji
+- Palak Paneer
+- Paneer Butter Masala
+- Veg Makhanwala
+- Moong Masala
+- Rajma Masala
+- Pav Bhaji
+- Veg Kolhapuri
+- Manchurian Gravy
+- Dal Fry
+- Dal Makhani
+- Gujarati Dal
+- Masala Bhindi
+
+Allow new products and variants to be added at any time.
+
+### D. Business Services
+
+- Bulk Supply
+- OEM Manufacturing
+- Private Label
+- White Label
+- Contract Manufacturing
+- Packaging Support
+- Labelling Support
+- Custom Product Development
+
+Each product should support:
+- Product Category
+- Product Name
+- Variant
+- Product Form
+- Cut / Size
+- Grade
+- Packaging Type
+- Unit of Measurement
+- Available / Inactive Status
+- Internal Notes
+
+Do not assume every possible product or variant is currently available. Allow an administrator to update availability.
+
+# 9. INQUIRY MANAGEMENT
+
+This is one of the most important modules.
+
+A buyer may send multiple inquiries over time.
+
+Every inquiry must have its own unique Inquiry ID.
+
+Fields:
+
+- Inquiry ID (automatic)
+- Inquiry Date
+- Buyer
+- Contact Person
+- Country
+- Product Category
+- Product Name
+- Variant
+- Required Quantity
+- Unit
+- Target Price
+- Destination Port / City
+- Required Packaging
+- Private Label Requirement
+- OEM Requirement
+- Specification / Technical Requirement
+- Documents Required
+- Inquiry Details
+- Priority
+- Assigned Employee
+- Inquiry Status
+- Next Follow-up Date
+
+Inquiry status:
+
+- New
+- Under Review
+- Supplier Price Pending
+- Costing in Progress
+- Quotation Preparation
+- Quotation Sent
+- Negotiation
+- Sample Required
+- Converted to Order
+- Lost
+- On Hold
+
+Allow multiple products under one inquiry.
+
+Maintain complete inquiry history.
+
+# 10. COMMUNICATION & ACTIVITY HISTORY
+
+Every buyer profile must show a complete chronological history.
+
+Record:
+
+- Phone Calls
+- Emails
+- WhatsApp Discussions
+- Online Meetings
+- Physical Meetings
+- Exhibition Meetings
+- Internal Discussions
+- Price Negotiations
+- Product Discussions
+- Other Activities
+
+Each activity should contain:
+
+- Date and Time
+- Buyer
+- Contact Person
+- Related Inquiry
+- Communication Type
+- Discussion Summary
+- Outcome
+- Next Action
+- Next Follow-up Date
+- Employee Name
+
+Make it easy to add a new activity directly from the buyer profile or inquiry page.
+
+Show all activities in one timeline.
+
+The employee should be able to understand the complete buyer history at a glance.
+
+# 11. FOLLOW-UP & REMINDER MANAGEMENT
+
+Create a dedicated Follow-up module.
+
+This must be simple and highly useful.
+
+Fields:
+
+- Follow-up Date
+- Buyer
+- Contact Person
+- Related Inquiry
+- Related Quotation
+- Follow-up Type
+- Purpose
+- Assigned Employee
+- Status
+- Notes
+- Next Follow-up Date
+
+Follow-up statuses:
+
+- Pending
+- Completed
+- Rescheduled
+- Cancelled
+
+Display:
+
+- Today's Follow-ups
+- Overdue Follow-ups
+- Upcoming Follow-ups
+- Completed Follow-ups
+
+Provide clear visual indicators for overdue and pending tasks.
+
+Where supported, implement in-app notifications and optional email reminders.
+
+Do not claim that external notifications work unless properly configured and tested.
+
+# 12. SAMPLE MANAGEMENT
+
+Create a Sample Management module.
+
+Fields:
+
+- Sample ID
+- Buyer
+- Contact Person
+- Related Inquiry
+- Product
+- Variant
+- Sample Quantity
+- Sample Preparation Date
+- Dispatch Date
+- Courier Name
+- Tracking Number
+- Destination
+- Sample Status
+- Feedback Date
+- Buyer Feedback
+- Next Action
+- Notes
+
+Sample stages:
+
+- Requested
+- Under Preparation
+- Ready
+- Dispatched
+- Delivered
+- Feedback Pending
+- Approved
+- Rejected
+- Revision Required
+
+Allow multiple samples for one inquiry.
+
+Maintain sample history.
+
+# 13. QUOTATION & PRICING MANAGEMENT
+
+Create a professional Quotation Management module.
+
+Each quotation should have a unique quotation number.
+
+Fields:
+
+- Quotation Number
+- Quotation Date
+- Buyer
+- Contact Person
+- Related Inquiry
+- Product
+- Variant
+- Quantity
+- Unit
+- Unit Price
+- Currency
+- Incoterm
+- Packaging Cost
+- Other Charges
+- Taxes
+- Validity
+- Delivery Lead Time
+- Payment Terms
+- Destination
+- Remarks
+- Quotation Status
+
+Support multiple products in one quotation.
+
+Support currencies such as:
+
+- INR
+- USD
+- EUR
+- AED
+- GBP
+- Other currencies
+
+Quotation statuses:
+
+- Draft
+- Sent
+- Under Discussion
+- Revised
+- Accepted
+- Rejected
+- Expired
+
+Automatically calculate:
+
+- Item Total
+- Additional Charges
+- Tax
+- Grand Total
+
+Provide a printable and downloadable professional quotation PDF.
+
+Maintain quotation revision history.
+
+Never overwrite an old quotation without preserving its previous version.
+
+# 14. ORDER MANAGEMENT
+
+Create an Order Management module.
+
+An order can be created from an accepted quotation or manually.
+
+Fields:
+
+- Order ID
+- Purchase Order Number
+- Buyer
+- Contact Person
+- Related Inquiry
+- Related Quotation
+- Order Date
+- Product
+- Variant
+- Quantity
+- Unit
+- Currency
+- Unit Price
+- Total Value
+- Incoterm
+- Payment Terms
+- Delivery Terms
+- Required Dispatch Date
+- Destination
+- Order Status
+- Internal Notes
+
+Order stages:
+
+- Order Received
+- Under Confirmation
+- Advance Payment Pending
+- Confirmed
+- Production / Procurement
+- Quality Check
+- Packing
+- Ready for Dispatch
+- Dispatched
+- Delivered
+- Completed
+- Cancelled
+
+Allow multiple products in one order.
+
+Track partial quantities and partial dispatches.
+
+# 15. SUPPLIER & MANUFACTURER MANAGEMENT
+
+Create a separate Supplier Management module.
+
+Fields:
+
+- Supplier Company Name
+- Contact Person
+- Country
+- City
+- Address
+- Phone
+- Email
+- Website
+- Product Categories
+- Products Supplied
+- Manufacturing Capability
+- Certifications
+- MOQ
+- Lead Time
+- Payment Terms
+- Price Information
+- Supplier Status
+- Notes
+
+Supplier categories:
+
+- Freeze-Dried Manufacturer
+- Dehydrated Manufacturer
+- RTE Manufacturer
+- Packaging Vendor
+- Raw Material Supplier
+- Logistics Partner
+- Other
+
+Allow multiple contacts and multiple products for every supplier.
+
+Maintain supplier quotations and price history.
+
+Link suppliers with relevant inquiries and orders wherever required.
+
+# 16. PROCUREMENT & PRODUCTION COORDINATION
+
+Create a simple Procurement / Production Coordination module.
+
+Track:
+
+- Buyer Order
+- Supplier
+- Product
+- Quantity Required
+- Supplier Confirmation
+- Raw Material Status
+- Production Status
+- Expected Completion
+- Quality Status
+- Packaging Status
+- Pending Issues
+- Internal Remarks
+
+Keep this module simple.
+
+The purpose is to help Jenex track supplier-side execution without requiring a complicated manufacturing ERP.
+
+# 17. DISPATCH & LOGISTICS MANAGEMENT
+
+Create a Dispatch Management module.
+
+Fields:
+
+- Dispatch ID
+- Related Order
+- Buyer
+- Product
+- Quantity Dispatched
+- Dispatch Date
+- Transporter / Courier
+- Freight Forwarder
+- Tracking Number
+- Container Number
+- Shipping Bill Number
+- Invoice Number
+- Destination
+- Port
+- Documents
+- Dispatch Status
+- Remarks
+
+Allow multiple dispatches against one order.
+
+Support domestic and international dispatches.
+
+# 18. PAYMENT & RECEIVABLE MANAGEMENT
+
+Create a simple Payment Tracking module.
+
+Fields:
+
+- Buyer
+- Related Order
+- Invoice Number
+- Invoice Date
+- Invoice Amount
+- Currency
+- Due Date
+- Amount Received
+- Balance Amount
+- Payment Date
+- Payment Reference
+- Payment Status
+- Notes
+
+Statuses:
+
+- Pending
+- Partially Paid
+- Paid
+- Overdue
+
+Automatically calculate the outstanding balance.
+
+Show pending and overdue receivables on the dashboard.
+
+Do not create a complex accounting system. This module is for basic business payment tracking.
+
+# 19. DOCUMENT MANAGEMENT
+
+Allow documents to be uploaded and linked with relevant records.
+
+Examples:
+
+- Company Profile
+- Product Catalogue
+- Product Specifications
+- COA
+- TDS
+- MSDS where applicable
+- Certifications
+- Quotations
+- Purchase Orders
+- Invoices
+- Packing Lists
+- Shipping Documents
+- Sample Photos
+- Buyer Documents
+- Supplier Documents
+
+Documents should be linked with:
+
+- Buyer
+- Inquiry
+- Quotation
+- Sample
+- Order
+- Supplier
+- Dispatch
+
+Support file upload, download, preview where possible and document categorization.
+
+# 20. SEARCH & FILTERS
+
+Provide a universal search option.
+
+Users should be able to search by:
+
+- Company Name
+- Contact Person
+- Country
+- Email
+- Phone
+- Product
+- Inquiry ID
+- Quotation Number
+- Order ID
+- Sample ID
+- Supplier Name
+
+Provide filters for:
+
+- Date
+- Country
+- Product Category
+- Employee
+- Status
+- Priority
+- Buyer Type
+
+Search should be fast and easy.
+
+# 21. REPORTS & BUSINESS ANALYTICS
+
+Create simple business reports.
+
+Reports should include:
+
+- Leads by Country
+- Leads by Source
+- Buyers by Country
+- Product-wise Inquiries
+- Country-wise Inquiries
+- Monthly Inquiry Report
+- Quotation Report
+- Conversion Rate
+- Confirmed Orders
+- Monthly Sales
+- Outstanding Payments
+- Follow-up Performance
+- Employee Activity
+
+Allow Excel / CSV export.
+
+Use real database data for all reports.
+
+# 22. USER MANAGEMENT & ACCESS CONTROL
+
+Create a secure login system.
+
+Roles:
+
+### Administrator
+Full access to all modules, users, settings, data and reports.
+
+### Manager
+Access to buyers, inquiries, quotations, orders, suppliers, reports and team activities.
+
+### Employee
+Access to assigned business records and relevant operational modules.
+
+Allow the administrator to:
+
+- Add Users
+- Deactivate Users
+- Assign Roles
+- Manage Permissions
+
+Maintain a basic activity log showing who created or updated important records.
+
+# 23. DATA MANAGEMENT & SECURITY
+
+Use a proper persistent database.
+
+Preferred technology:
+
+- React for frontend
+- Modern component-based UI
+- Firebase Authentication
+- Cloud Firestore
+- Firebase Storage
+
+If the environment supports a better integrated and reliable architecture, choose it while preserving all required functionality.
+
+Requirements:
+
+- Secure login
+- Database persistence
+- Proper access control
+- Data validation
+- Error handling
+- Backup and export facility
+- No accidental data loss
+- No exposed secret keys
+- No hardcoded production credentials
+- Proper database security rules
+
+All important records must remain available after logout, refresh or reopening the application.
+
+# 24. AUTOMATION
+
+Implement practical automations:
+
+1. Automatically generate unique IDs.
+2. Automatically record creation and update dates.
+3. Automatically calculate quotation totals.
+4. Automatically calculate order totals.
+5. Automatically calculate payment balances.
+6. Automatically show overdue follow-ups.
+7. Automatically update dashboard figures.
+8. Allow converting a lead into a buyer.
+9. Allow converting an inquiry into a quotation.
+10. Allow converting an accepted quotation into an order.
+11. Link all related business records.
+12. Maintain historical records.
+
+Avoid unnecessary automation that makes the application difficult to use.
+
+# 25. EXCEL IMPORT & EXPORT
+
+This is essential.
+
+Allow the administrator to:
+
+- Import existing buyer data from Excel / CSV.
+- Import supplier data.
+- Import product master data.
+- Export buyer lists.
+- Export inquiries.
+- Export quotations.
+- Export orders.
+- Export reports.
+
+Provide a clear import preview and validation before saving.
+
+Warn about duplicate records.
+
+Never silently overwrite existing business data during imports.
+
+# 26. SAMPLE DATA & FIRST-TIME SETUP
+
+Do not fill the production database with fake business information.
+
+If demo data is needed for testing, keep it clearly separated and provide an option to remove it.
+
+Provide a simple first-time setup process:
+
+1. Create Administrator account.
+2. Set up company information.
+3. Add employees.
+4. Add product master.
+5. Import existing buyers and suppliers.
+6. Start recording inquiries.
+
+The application should be ready for real business data after proper configuration.
+
+# 27. IMPORTANT UI REQUIREMENTS
+
+Use a clean, modern, professional business interface.
+
+Suggested navigation:
+
+1. Dashboard
+2. Leads
+3. Buyers
+4. Inquiries
+5. Follow-ups
+6. Activities
+7. Samples
+8. Quotations
+9. Orders
+10. Suppliers
+11. Procurement / Production
+12. Dispatch
+13. Payments
+14. Products
+15. Documents
+16. Reports
+17. User Management
+18. Settings
+
+Inside a buyer profile, show clear tabs:
+
+- Overview
+- Contacts
+- Inquiries
+- Activities
+- Follow-ups
+- Samples
+- Quotations
+- Orders
+- Documents
+
+Use consistent buttons and layouts throughout the application.
+
+Avoid making users navigate through unnecessary screens to perform simple tasks.
+
+# 28. DEVELOPMENT AND TESTING REQUIREMENTS
+
+Build the application in the actual project workspace.
+
+Do not respond with a giant code listing as a substitute for creating project files.
+
+Create all required files and folders.
+
+Implement all major modules and connect them to the database.
+
+Run the application and verify that it opens correctly.
+
+Test the important workflows:
+
+1. Create a buyer.
+2. Add multiple contacts.
+3. Create multiple inquiries for that buyer.
+4. Add communication history.
+5. Schedule a follow-up.
+6. Create and send a quotation.
+7. Record a sample.
+8. Convert an accepted quotation into an order.
+9. Add a supplier.
+10. Update procurement and production status.
+11. Record dispatch.
+12. Record payment.
+13. Verify dashboard and reports.
+14. Refresh and reopen the application to verify data persistence.
+15. Verify user permissions.
+
+Fix errors found during testing.
+
+Do not mark a feature as completed if it is only a visual placeholder.
+
+Do not claim that Firebase, authentication, storage, notifications or any integration is working unless it has actually been configured and tested.
+
+You may carry out all these development and testing steps internally. Do not ask me to perform coding or technical implementation.
+
+# 29. FINAL DELIVERY
+
+At the end, provide:
+
+- Complete application project.
+- Working application preview.
+- Database configuration details.
+- Simple setup instructions.
+- Administrator setup instructions.
+- Deployment instructions.
+- List of completed modules.
+- List of features requiring external configuration, if any.
+- Testing results.
+- Any remaining limitations.
+
+The final application must be easy enough for a non-technical office employee to use without training in software development.
+
+# FINAL PRIORITY
+
+Build a complete, integrated, professional and highly user-friendly CRM for Jenex Global.
+
+The most important priorities are:
+
+1. Simplicity.
+2. Ease of daily use.
+3. Complete buyer and inquiry history.
+4. Follow-up management.
+5. Quotation and order tracking.
+6. Supplier and operational coordination.
+7. Reliable data storage.
+8. Easy search and reporting.
+9. Professional interface.
+10. Future scalability.
+
+Think from the perspective of Jenex Global's daily business operations, not from the perspective of a software developer.
+
+The application should make daily business management easier, faster and more organized for the entire Jenex Global team.
+
+**FINAL EXECUTION EXPECTATION:**
+
+Take responsibility for the complete development process within the capabilities of your environment. Work through implementation, integration, testing and corrections until the application is genuinely usable. Do not stop at the first successful-looking screen. Deliver one complete and connected Jenex Global CRM, and be transparent about anything that still requires my external involvement.
