@@ -1,5 +1,5 @@
 import { Record, Audit, Setting } from '../models/index.js';
-import { modules } from '../../shared/modules.js';
+import { modules, sourceLabel, normalizeBusinessData } from '../../shared/modules.js';
 import { recordScope, moduleAllowed } from '../middleware/auth.js';
 import { present, round } from '../services/recordService.js';
 import { fail } from '../services/errors.js';
@@ -125,7 +125,7 @@ export async function reports(req, res) {
   ).map(([label, value]) => ({ label, value }));
   res.json({
     'Leads by Country': group(leads, (r) => r.data.country),
-    'Leads by Source': group(leads, (r) => r.data.source),
+    'Leads by Source': group(leads, (r) => sourceLabel(normalizeBusinessData('leads', r.data))),
     'Buyers by Country': group(of('buyers'), (r) => r.data.country),
     'Product-wise Inquiries': group(
       of('inquiries').flatMap((r) => r.data.items.map((i) => ({ data: i }))),

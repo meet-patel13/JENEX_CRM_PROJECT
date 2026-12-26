@@ -39,7 +39,9 @@ Cross-document conversion, audit and import operations are **not transactional**
 
 Line amounts, subtotal, charges, tax and grand total round to two decimal places on the server. Amounts use JavaScript numbers with explicit rounding, suitable for this basic tracking system; implement Decimal128 or integer minor-unit arithmetic for a full accounting system. Quantities support decimals. Reports never sum different currencies into one number. No currency conversion is implied.
 
-Dispatch matching uses product + variant + unit. Multiple dispatches are allowed until the total reaches ordered quantity. Invoice totals cannot exceed order total, receipts cannot exceed invoice amount, and currency must match the order. Orders with linked dispatches/invoices lock buyer, line items, currency and pricing to preserve those invariants.
+Dispatch matching uses product ID + variant + unit for catalog lines. Inquiry lines can also contain a selected category and a typed product name without a Product Master ID; their dispatch identity is category + product name + variant + unit. `shared/productLines.js` supplies the matching key. Multiple dispatches are allowed until the total reaches ordered quantity. Invoice totals cannot exceed order total, receipts cannot exceed invoice amount, and currency must match the order. Orders with linked dispatches/invoices lock buyer, line items, currency and pricing to preserve those invariants.
+
+The shared field catalog supports `visibleWhen` for conditional required fields such as exhibition names and Other product interest. Both form visibility and server validation use the same predicate. Legacy source/product-interest values are normalized for edits and display while original history snapshots remain intact. Buyer inline contact details create or update a linked primary contact through the record service; the contact ID is stored in `data.primaryContact`. Additional contacts remain independent.
 
 ## Permissions
 

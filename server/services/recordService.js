@@ -1,4 +1,10 @@
-import { modules } from '../../shared/modules.js';
+import {
+  modules,
+  productInterestCategories,
+  normalizeBusinessData,
+  fieldVisible,
+} from '../../shared/modules.js';
+import { productLineKey } from '../../shared/productLines.js';
 import { Record, Counter, Audit, User } from '../models/index.js';
 import { readableRecord, moduleAllowed } from '../middleware/auth.js';
 import { fail } from './errors.js';
@@ -47,6 +53,7 @@ export async function audit(user, action, record) {
   });
 }
 export async function validateData(module, input, user, existing) {
+  input = normalizeBusinessData(module, input);
   const config = modules[module];
   if (!config) fail('Unknown business module.', 404);
   if (!moduleAllowed(user, module)) fail('Module access denied.', 403);
@@ -55,6 +62,7 @@ export async function validateData(module, input, user, existing) {
   const data = {},
     references = {};
   for (const field of config.fields) {
+    if (!fieldVisible(field, input)) continue;
     let value = input[field.name];
     if (value === undefined || value === null || value === '') {
       if (field.required) fail(`${field.label} is required.`);
@@ -71,9 +79,14 @@ export async function validateData(module, input, user, existing) {
       const seen = new Set();
       value = await Promise.all(
         value.map(async (line) => {
-          const product = await readableRecord(user, line.product, 'products');
-          if (product.archived) fail('An archived product cannot be selected.');
+          if (!line || typeof line !== 'object' || Array.isArray(line))
+            fail('Invalid product line.');
+          const product = line.product
+            ? await readableRecord(user, line.product, 'products')
+            : null;
+          if (product?.archived) fail('An archived product cannot be selected.');
           if (
+            product &&
             product.data.status !== 'Available' &&
             !existing?.data.items?.some((old) => old.product === line.product)
           )
@@ -90,19 +103,26 @@ export async function validateData(module, input, user, existing) {
           )
             fail('Product quantity must be positive and price cannot be negative.');
           const variant = String(line.variant || '').trim();
-          if (module === 'dispatches' && seen.has(`${line.product}|${variant}`))
-            fail('Combine duplicate dispatch product lines.');
-          seen.add(`${line.product}|${variant}`);
-          return {
-            product: String(product._id),
-            productName: product.data.name,
-            category: product.data.category,
+          const productName = product ? product.data.name : String(line.productName || '').trim();
+          const category = product ? product.data.category : String(line.category || '').trim();
+          if (!product && (!productInterestCategories.includes(category) || !productName))
+            fail('Choose a product category and enter a product name for every line.');
+          if ([productName, category, variant, String(line.unit || '')].some((v) => v.length > 300))
+            fail('Product line text must be 300 characters or fewer.');
+          const result = {
+            ...(product ? { product: String(product._id) } : {}),
+            productName,
+            category,
             variant,
             quantity,
-            unit: String(line.unit || product.data.unit || 'kg'),
+            unit: String(line.unit || product?.data.unit || 'kg').trim(),
             unitPrice,
             total: round(quantity * unitPrice),
           };
+          if (module === 'dispatches' && seen.has(productLineKey(result)))
+            fail('Combine duplicate dispatch product lines.');
+          seen.add(productLineKey(result));
+          return result;
         }),
       );
     } else if (field.type === 'receipts') {
@@ -121,6 +141,7 @@ export async function validateData(module, input, user, existing) {
     } else {
       if (typeof value !== 'string') fail(`${field.label} must be text.`);
       value = value.trim();
+      if (field.required && !value) fail(`${field.label} is required.`);
       if (value.length > 10000) fail(`${field.label} is too long.`);
       if (field.type === 'select' && !field.options.includes(value))
         fail(`Invalid ${field.label.toLowerCase()}.`);
@@ -147,6 +168,18 @@ export async function validateData(module, input, user, existing) {
       }
     }
     data[field.name] = value;
+  }
+  if (['leads', 'buyers'].includes(module)) {
+    if (
+      ['contactDesignation', 'contactCountryCode', 'contactPhone', 'contactEmail'].some(
+        (key) => data[key],
+      ) &&
+      !data.contactName
+    )
+      fail('Enter the contact person name with their contact details.');
+    if (module === 'buyers' && data.contactName && !moduleAllowed(user, 'contacts'))
+      fail('Contact module access is required to save a buyer contact.', 403);
+    if (existing?.data.primaryContact) data.primaryContact = existing.data.primaryContact;
   }
   if (
     user.role === 'Employee' &&
@@ -241,10 +274,7 @@ export async function validateData(module, input, user, existing) {
     });
     if (data.status !== 'Cancelled')
       for (const item of data.items) {
-        const matches = (line) =>
-          line.product === item.product &&
-          (line.variant || '') === item.variant &&
-          line.unit === item.unit;
+        const matches = (line) => productLineKey(line) === productLineKey(item);
         const ordered = order.data.items
           .filter(matches)
           .reduce((sum, line) => sum + line.quantity, 0);
@@ -300,13 +330,56 @@ export async function createRecord(module, input, user) {
     updatedBy: user._id,
   });
   await audit(user, 'Created', record);
+  if (module === 'buyers' && data.contactName) await syncBuyerContact(record, user);
   return record;
+}
+const contactFieldMap = {
+  contactName: 'name',
+  contactDesignation: 'designation',
+  contactCountryCode: 'countryCode',
+  contactPhone: 'phone',
+  contactEmail: 'email',
+};
+export async function syncBuyerContact(buyer, user, details = buyer.data) {
+  if (!details.contactName) return null;
+  const input = Object.fromEntries(
+    Object.entries(contactFieldMap).map(([key, target]) => [target, details[key] || '']),
+  );
+  input.buyer = String(buyer._id);
+  let contact;
+  if (buyer.data.primaryContact && details === buyer.data) {
+    contact = await readableRecord(user, buyer.data.primaryContact, 'contacts');
+    if (contact.archived) fail('Restore the primary contact before changing its details.');
+    if (contact.data.buyer !== String(buyer._id)) fail('Primary contact belongs to another buyer.');
+    contact = await updateRecord(contact, { ...contact.data, ...input }, user, contact.version);
+  } else {
+    const candidates = await Record.find({
+      module: 'contacts',
+      archived: false,
+      'data.buyer': String(buyer._id),
+    });
+    contact = candidates.find(
+      (c) =>
+        c.data.name.toLowerCase() === input.name.toLowerCase() &&
+        (c.data.email || '').toLowerCase() === input.email.toLowerCase() &&
+        (c.data.phone || '') === input.phone,
+    );
+    if (!contact) contact = await createRecord('contacts', input, user);
+  }
+  if (details === buyer.data && buyer.data.primaryContact !== String(contact._id)) {
+    buyer.data = { ...buyer.data, primaryContact: String(contact._id) };
+    await buyer.save();
+  }
+  return contact;
 }
 export async function updateRecord(record, input, user, version) {
   if (record.archived) fail('Restore the record before editing.');
   if (Number(version) !== record.version)
     fail('Someone changed this record. Refresh before saving.', 409);
   const data = await validateData(record.module, input, user, record);
+  const contactChanged =
+    record.module === 'buyers' &&
+    Object.keys(contactFieldMap).some((key) => (record.data[key] || '') !== (data[key] || ''));
   if (record.data.conversion) data.conversion = record.data.conversion;
   record.history.push({
     version: record.version,
@@ -319,5 +392,6 @@ export async function updateRecord(record, input, user, version) {
   record.updatedBy = user._id;
   await record.save();
   await audit(user, 'Updated', record);
+  if (contactChanged && data.contactName) await syncBuyerContact(record, user);
   return record;
 }

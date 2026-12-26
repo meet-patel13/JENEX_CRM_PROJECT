@@ -17,14 +17,69 @@ const currency = select(
 const source = select('source', 'Lead source', [
   'Website',
   'Email Inquiry',
-  'Indus Food Exhibition',
   'Trade Exhibition',
+  'Instagram',
+  'Facebook',
   'LinkedIn',
   'Referral',
   'WhatsApp',
   'Direct Contact',
   'Other',
 ]);
+export const productInterestCategories = [
+  'Freeze-Dried Fruits',
+  'Freeze-Dried Vegetables',
+  'Vacuum-Fried Vegetables and Fruit Chips',
+  'Dehydrated Vegetables',
+  'Dehydrated Fruits',
+  'Sun-Dried Vegetables',
+  'Conventional Dehydrated Onion / Garlic',
+  'FD Ready-to-Eat Meals',
+  'Dehydrated Herbs',
+  'Sun-Dried Herbs',
+  'Freeze-Dried Herbs',
+  'Millets',
+  'Frozen Foods',
+  'Others',
+];
+const exhibitionName = f('exhibitionName', 'Trade exhibition name', 'text', {
+  visibleWhen: { field: 'source', value: 'Trade Exhibition' },
+  required: true,
+});
+const contactDetails = [
+  f('contactName', 'Contact person name'),
+  f('contactDesignation', 'Contact designation'),
+  f('contactCountryCode', 'Contact country code'),
+  f('contactPhone', 'Contact mobile / WhatsApp', 'tel'),
+  f('contactEmail', 'Contact email', 'email'),
+];
+export function fieldVisible(field, data) {
+  return !field.visibleWhen || data[field.visibleWhen.field] === field.visibleWhen.value;
+}
+export function sourceLabel(data) {
+  return data.source === 'Trade Exhibition' && data.exhibitionName
+    ? `Trade Exhibition — ${data.exhibitionName}`
+    : data.source || '';
+}
+// Only normalizes known retired choices; never rewrites the stored record/history on read.
+export function normalizeBusinessData(module, input) {
+  const data = { ...input };
+  for (const key of ['source', 'productInterest'])
+    if (typeof data[key] === 'string') data[key] = data[key].trim();
+  if (['leads', 'buyers'].includes(module) && data.source === 'Indus Food Exhibition') {
+    data.source = 'Trade Exhibition';
+    data.exhibitionName ||= 'Indusfood';
+  }
+  if (
+    module === 'leads' &&
+    data.productInterest &&
+    !productInterestCategories.includes(data.productInterest)
+  ) {
+    data.otherProductInterest ||= data.productInterest;
+    data.productInterest = 'Others';
+  }
+  return data;
+}
 const categories = [
   'Freeze-Dried Products',
   'Dehydrated — Conventional',
@@ -44,10 +99,16 @@ export const modules = {
       f('leadDate', 'Lead date', 'date'),
       ref('buyer', 'Existing buyer', 'buyers'),
       f('companyName', 'Company name', 'text', { required: true }),
-      contact,
+      { ...contact, label: 'Existing contact person' },
+      ...contactDetails,
       f('country', 'Country'),
-      f('productInterest', 'Product interest'),
+      select('productInterest', 'Product interest', productInterestCategories),
+      f('otherProductInterest', 'Other product name', 'text', {
+        visibleWhen: { field: 'productInterest', value: 'Others' },
+        required: true,
+      }),
       source,
+      exhibitionName,
       f('requirement', 'Requirement summary', 'textarea'),
       assigned,
       priority,
@@ -81,6 +142,7 @@ export const modules = {
       f('website', 'Website', 'url'),
       f('email', 'Company email', 'email'),
       f('phone', 'Company phone'),
+      ...contactDetails,
       f('businessType', 'Business type'),
       f('industry', 'Industry'),
       select('category', 'Buyer category', [
@@ -92,9 +154,14 @@ export const modules = {
         'Food Brand',
         'Private Label Buyer',
         'OEM Buyer',
+        'Hotel',
+        'Restaurant',
+        'Cloud Kitchen',
+        'Canteen',
         'Other',
       ]),
       source,
+      exhibitionName,
       assigned,
       status(['Prospect', 'Active', 'On Hold', 'Inactive']),
       notes,

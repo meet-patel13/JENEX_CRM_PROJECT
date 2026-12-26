@@ -7,6 +7,7 @@ import {
   updateRecord,
   present,
   audit,
+  syncBuyerContact,
 } from '../services/recordService.js';
 import { fail } from '../services/errors.js';
 
@@ -122,7 +123,7 @@ export async function convert(req, res) {
     if (source.archived) fail('Restore this record before converting.');
     if (source.data.conversion)
       fail('This record was already converted. Open its linked record.', 409);
-    let target;
+    let target, convertedContact;
     if (source.module === 'leads') {
       let buyer;
       if (source.data.buyer) buyer = await readableRecord(req.user, source.data.buyer, 'buyers');
@@ -147,11 +148,24 @@ export async function convert(req, res) {
               country: source.data.country || req.body.country,
               status: 'Prospect',
               source: source.data.source,
+              exhibitionName: source.data.exhibitionName,
+              contactName: source.data.contactName,
+              contactDesignation: source.data.contactDesignation,
+              contactCountryCode: source.data.contactCountryCode,
+              contactPhone: source.data.contactPhone,
+              contactEmail: source.data.contactEmail,
               assignedTo: source.data.assignedTo,
               notes: source.data.requirement,
             },
             req.user,
           );
+      }
+      if (source.data.contactName) {
+        const contact =
+          buyer.data.primaryContact && buyer.data.contactName === source.data.contactName
+            ? await readableRecord(req.user, buyer.data.primaryContact, 'contacts')
+            : await syncBuyerContact(buyer, req.user, source.data);
+        if (contact) convertedContact = String(contact._id);
       }
       target = buyer;
     } else if (source.module === 'inquiries') {
@@ -188,6 +202,7 @@ export async function convert(req, res) {
     source.data = {
       ...source.data,
       conversion: { module: target.module, id: String(target._id), code: target.code },
+      ...(convertedContact ? { contact: convertedContact } : {}),
       ...(source.module === 'leads'
         ? { buyer: String(target._id), status: 'Converted to Customer' }
         : source.module === 'inquiries'

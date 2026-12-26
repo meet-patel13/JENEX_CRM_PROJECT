@@ -5,7 +5,7 @@ import { readSheet as readExcelFile } from 'read-excel-file/node';
 import writeExcelFile from 'write-excel-file/node';
 import { parse } from 'csv-parse/sync';
 import { stringify } from 'csv-stringify/sync';
-import { modules } from '../../shared/modules.js';
+import { modules, fieldVisible, normalizeBusinessData } from '../../shared/modules.js';
 import { Record, Setting } from '../models/index.js';
 import { readableRecord, recordScope } from '../middleware/auth.js';
 import { createRecord, businessWrite, audit } from '../services/recordService.js';
@@ -143,7 +143,7 @@ export async function exportModule(req, res) {
   const headers = ['Record ID', ...fields.map((f) => f.label), 'Total', 'Products / receipts'];
   const rows = records.map((r) => [
     r.code,
-    ...fields.map((f) => r.data[f.name] ?? ''),
+    ...fields.map((f) => normalizeBusinessData(module, r.data)[f.name] ?? ''),
     r.data.total ?? '',
     JSON.stringify(r.data.items || r.data.receipts || []),
   ]);
@@ -185,11 +185,13 @@ async function validateImportRows(module, rows) {
       if (v === undefined) v = input[f.label];
       if (v !== undefined && v !== null && v !== '') data[f.name] = String(v).trim();
     }
+    Object.assign(data, normalizeBusinessData(module, data));
     if (!data.status)
       data.status =
         module === 'buyers' ? 'Prospect' : module === 'suppliers' ? 'Under Review' : 'Inactive';
     for (const f of modules[module].fields) {
       const v = data[f.name];
+      if (!fieldVisible(f, data)) continue;
       if (f.required && !v) errors.push(`${f.label} is required`);
       if (v && f.type === 'select' && !f.options.includes(v)) errors.push(`Invalid ${f.label}`);
       if (v && f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
@@ -199,6 +201,14 @@ async function validateImportRows(module, rows) {
       if (f.type === 'reference' && v && !/^[a-f\d]{24}$/i.test(v))
         errors.push(`${f.label} requires a record ID`);
     }
+    if (
+      module === 'buyers' &&
+      ['contactDesignation', 'contactCountryCode', 'contactPhone', 'contactEmail'].some(
+        (key) => data[key],
+      ) &&
+      !data.contactName
+    )
+      errors.push('Contact person name is required with contact details');
     const key = `${data.name?.toLowerCase()}|${(data.country || data.category || '').toLowerCase()}|${(data.variant || '').toLowerCase()}`;
     if (
       seen.has(key) ||

@@ -1,6 +1,6 @@
 # Jenex Global CRM — resume here
 
-Last updated: **10 December 2026**.
+Last updated: **26 December 2026**.
 
 ## User decisions
 
@@ -8,12 +8,31 @@ Last updated: **10 December 2026**.
 - Use **MongoDB + Express + React + Node.js**. The user explicitly replaced the initial SQLite suggestion with MongoDB.
 - Keep the backend organized in MVC folders and ordinary changes easy.
 - Maintain Markdown handoff files so another chat can resume without losing context.
-- Main project: `F:\pp\jenex-crm`.
+- Main project: `F:\pp\JENEX_CRM_PROJECT`.
 - Do not seed the real database with fake business records or default credentials.
 - Password minimum is **6 characters**, as requested, for administrator setup and user creation/reset. Six-digit numeric passwords are accepted; five-character passwords are rejected.
 - User requested network access on port **4444**. `.env`, defaults, example configuration and Vite API proxy now use 4444; API binds to `0.0.0.0`. Current Wi-Fi address is `10.21.210.106`. Start using `npm start`; network URL is `http://10.21.210.106:4444`.
 
 ## Current state
+
+### CRM Correction.txt — implemented 26 December 2026
+
+The user authorized applying the 10 corrections from `F:\pdfs\CRM Correction.txt` to this project. All 10 are implemented locally:
+
+1. Leads: Instagram and Facebook added; standalone Indus Food Exhibition removed. Trade Exhibition conditionally requires its name and displays it with the source in lists, profiles and source reports.
+2. Leads: contact designation added.
+3. Leads: contact country code and mobile / WhatsApp added.
+4. Leads: contact email added. New lead contacts can be typed directly; existing contact selection is retained separately.
+5. Leads: product interest now uses the 14 requested categories, with a conditional required Other product name for Others.
+6. Buyers: inline contact name, designation, country code, mobile and email added. A linked contact is created automatically and synchronized when these buyer fields change. Additional company contacts remain supported.
+7. Buyers: Hotel, Restaurant, Cloud Kitchen and Canteen added.
+8. Buyers: same social sources and exhibition-name behavior as Leads.
+9. Inquiries: product lines use Product category with the same requested categories, including Others.
+10. Inquiries: Variant entry replaced with Product name. Category and typed name persist through inquiry → quotation → order → dispatch. Typed lines do not require or silently create Product Master records.
+
+Supporting integration changes: lead conversion carries contact and exhibition details into the buyer and linked contact; manual products have a stable category/name/variant/unit identity so independent dispatch quantity checks remain correct. Exports include the new fields. Existing catalog-linked products are still supported. Old Indus Food Exhibition sources and free-text lead product interests are normalized when displayed/edited, preserving original history snapshots. No production data migration/reset was performed.
+
+Verification after corrections: **16 API tests passed** (15 workflow subtests plus parent), React production build passed, and headless Chromium workflow passed with the corrected Lead/Buyer/Inquiry forms, Others input, conversions, refresh persistence and mobile navigation. Screenshot of the corrected inquiry form: `artifacts/corrected-inquiry-form.png` (test data only). Tests use disposable MongoDB databases. Changes have not been committed or pushed to GitHub.
 
 - Git initialized on branch `main` with origin `https://github.com/meet-patel13/jenex-crm.git` for the user-requested GitHub upload. `.env`, private uploads, dependencies and generated files are excluded. Scope is source upload only; live hosting was not requested.
 - Git ignore review: `.env` was absent from the original initial commit; `.env.example` and `.gitignore` are intentionally tracked. Ignore rules also exclude `.env.*` variants while retaining `.env.example`. The user explicitly authorized replacing the initial commit and rewriting GitHub `main` with this correction.
@@ -45,7 +64,7 @@ The real database is `jenex_crm`. First-time setup creates the administrator thr
 
 ## Verification actually completed
 
-- `npm test`: **14 tests passed** (13 workflow subtests plus parent), no failures, against real isolated MongoDB and HTTP endpoints.
+- `npm test`: **16 tests passed** (15 workflow subtests plus parent), no failures, against real isolated MongoDB and HTTP endpoints.
 - Password change verified: five characters rejected during setup; generated six-digit passwords accepted for setup and user creation/login. `npm test` and `npm run build` passed again after this change.
 - Verified buyer/contact/inquiry creation, communication, follow-up and samples; quotation totals/history/PDF; order conversion; supplier/procurement; partial dispatch limits; invoice/receipt balances; dashboard/reports; CSV/XLSX exports/imports; document upload/download; role scopes/deactivation; cross-company contact rejection; archive dependencies.
 - Persistence test stops the API, disconnects/reconnects MongoDB, starts the API again, and verifies the order plus saved login session remain available.

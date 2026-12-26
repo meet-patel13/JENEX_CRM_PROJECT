@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { X, Plus, Trash2, Save } from 'lucide-react';
-import { modules } from '../../../shared/modules.js';
+import {
+  modules,
+  productInterestCategories,
+  normalizeBusinessData,
+  fieldVisible,
+} from '../../../shared/modules.js';
 import { api, money, today } from '../services/api.js';
 
 function FieldContainer({ field, children }) {
@@ -17,7 +22,7 @@ export default function RecordForm({ module, record, defaults = {}, onClose, onS
   const config = modules[module];
   const [data, setData] = useState(() =>
     record
-      ? { ...record.data }
+      ? normalizeBusinessData(module, record.data)
       : Object.fromEntries(
           config.fields.map((f) => [
             f.name,
@@ -25,7 +30,9 @@ export default function RecordForm({ module, record, defaults = {}, onClose, onS
               (f.name === 'currency'
                 ? 'INR'
                 : f.type === 'select'
-                  ? f.options[0]
+                  ? ['source', 'productInterest'].includes(f.name)
+                    ? ''
+                    : f.options[0]
                   : f.type === 'items'
                     ? []
                     : f.type === 'receipts'
@@ -49,7 +56,11 @@ export default function RecordForm({ module, record, defaults = {}, onClose, onS
         config.fields
           .filter((f) => f.type === 'reference')
           .map((f) => f.module)
-          .concat(config.fields.some((f) => f.type === 'items') ? ['products'] : []),
+          .concat(
+            module !== 'inquiries' && config.fields.some((f) => f.type === 'items')
+              ? ['products']
+              : [],
+          ),
       ),
     ];
     let current = true;
@@ -116,6 +127,10 @@ export default function RecordForm({ module, record, defaults = {}, onClose, onS
           products={options.products || []}
           currency={data.currency}
           dispatch={module === 'dispatches'}
+          categoryEntry={
+            module === 'inquiries' ||
+            (value || []).some((line) => !line.product && line.productName)
+          }
         />
       );
     if (field.type === 'receipts')
@@ -213,24 +228,26 @@ export default function RecordForm({ module, record, defaults = {}, onClose, onS
         </header>
         <form onSubmit={submit}>
           <div className="form-grid">
-            {config.fields.map((field) => (
-              <FieldContainer
-                field={field}
-                key={field.name}
-                className={`${['textarea', 'items', 'receipts'].includes(field.type) ? 'full' : ''} ${field.type === 'checkbox' ? 'check-label' : ''}`}
-              >
-                <span>
-                  {field.label}
-                  {field.required && (
-                    <b className="required" aria-hidden="true">
-                      {' '}
-                      *
-                    </b>
-                  )}
-                </span>
-                {input(field)}
-              </FieldContainer>
-            ))}
+            {config.fields
+              .filter((field) => fieldVisible(field, data))
+              .map((field) => (
+                <FieldContainer
+                  field={field}
+                  key={field.name}
+                  className={`${['textarea', 'items', 'receipts'].includes(field.type) ? 'full' : ''} ${field.type === 'checkbox' ? 'check-label' : ''}`}
+                >
+                  <span>
+                    {field.label}
+                    {field.required && (
+                      <b className="required" aria-hidden="true">
+                        {' '}
+                        *
+                      </b>
+                    )}
+                  </span>
+                  {input(field)}
+                </FieldContainer>
+              ))}
             {module === 'documents' && !record?.data.file && (
               <label className="full">
                 <span>Attach document (up to 10 MB)</span>
@@ -264,17 +281,27 @@ export default function RecordForm({ module, record, defaults = {}, onClose, onS
     </div>
   );
 }
-function LineItems({ value, onChange, products, currency, dispatch }) {
+function LineItems({ value, onChange, products, currency, dispatch, categoryEntry }) {
   const set = (index, key, v) =>
-    onChange(value.map((item, i) => (i === index ? { ...item, [key]: v } : item)));
+    onChange(
+      value.map((item, i) =>
+        i === index
+          ? {
+              ...item,
+              [key]: v,
+              ...(['category', 'productName'].includes(key) ? { product: undefined } : {}),
+            }
+          : item,
+      ),
+    );
   return (
     <div className="line-editor">
       <div className="table-scroll">
         <table>
           <thead>
             <tr>
-              <th>Product</th>
-              <th>Variant</th>
+              <th>{categoryEntry ? 'Product category' : 'Product'}</th>
+              <th>{categoryEntry ? 'Product name' : 'Variant'}</th>
               <th>Quantity</th>
               <th>Unit</th>
               {!dispatch && (
@@ -290,41 +317,66 @@ function LineItems({ value, onChange, products, currency, dispatch }) {
             {value.map((item, index) => (
               <tr key={index}>
                 <td>
-                  <select
-                    aria-label={`Product ${index + 1}`}
-                    required
-                    value={item.product || ''}
-                    onChange={(e) => {
-                      const p = products.find((p) => p._id === e.target.value);
-                      onChange(
-                        value.map((line, i) =>
-                          i === index
-                            ? {
-                                ...line,
-                                product: e.target.value,
-                                unit: p?.data.unit || 'kg',
-                                variant: p?.data.variant || '',
-                              }
-                            : line,
-                        ),
-                      );
-                    }}
-                  >
-                    <option value="">Select product</option>
-                    {products.map((p) => (
-                      <option key={p._id} value={p._id}>
-                        {p.data.name}
-                        {p.data.variant ? ` · ${p.data.variant}` : ''}
-                        {p.data.status === 'Inactive' ? ' (inactive)' : ''}
-                      </option>
-                    ))}
-                  </select>
+                  {categoryEntry ? (
+                    <select
+                      aria-label={`Product category ${index + 1}`}
+                      required
+                      value={item.category || ''}
+                      onChange={(e) => set(index, 'category', e.target.value)}
+                    >
+                      <option value="">Select product category</option>
+                      {item.category && !productInterestCategories.includes(item.category) && (
+                        <option value={item.category}>{item.category} (existing category)</option>
+                      )}
+                      {productInterestCategories.map((category) => (
+                        <option key={category}>{category}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <select
+                      aria-label={`Product ${index + 1}`}
+                      required
+                      value={item.product || ''}
+                      onChange={(e) => {
+                        const p = products.find((p) => p._id === e.target.value);
+                        onChange(
+                          value.map((line, i) =>
+                            i === index
+                              ? {
+                                  ...line,
+                                  product: e.target.value,
+                                  unit: p?.data.unit || 'kg',
+                                  variant: p?.data.variant || '',
+                                }
+                              : line,
+                          ),
+                        );
+                      }}
+                    >
+                      <option value="">Select product</option>
+                      {products.map((p) => (
+                        <option key={p._id} value={p._id}>
+                          {p.data.name}
+                          {p.data.variant ? ` · ${p.data.variant}` : ''}
+                          {p.data.status === 'Inactive' ? ' (inactive)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </td>
                 <td>
                   <input
-                    aria-label="Variant"
-                    value={item.variant || ''}
-                    onChange={(e) => set(index, 'variant', e.target.value)}
+                    aria-label={categoryEntry ? `Product name ${index + 1}` : 'Variant'}
+                    required={categoryEntry}
+                    placeholder={
+                      categoryEntry && item.category === 'Others'
+                        ? 'Enter other product name'
+                        : undefined
+                    }
+                    value={categoryEntry ? item.productName || '' : item.variant || ''}
+                    onChange={(e) =>
+                      set(index, categoryEntry ? 'productName' : 'variant', e.target.value)
+                    }
                   />
                 </td>
                 <td>
@@ -386,13 +438,24 @@ function LineItems({ value, onChange, products, currency, dispatch }) {
         type="button"
         className="button secondary small"
         onClick={() =>
-          onChange([...value, { product: '', variant: '', quantity: 1, unit: 'kg', unitPrice: 0 }])
+          onChange([
+            ...value,
+            {
+              product: '',
+              category: '',
+              productName: '',
+              variant: '',
+              quantity: 1,
+              unit: 'kg',
+              unitPrice: 0,
+            },
+          ])
         }
       >
         <Plus size={16} />
         Add product
       </button>
-      {!products.length && (
+      {!categoryEntry && !products.length && (
         <p className="muted">Add available products in the Product Master first.</p>
       )}
     </div>

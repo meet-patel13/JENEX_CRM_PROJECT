@@ -505,6 +505,174 @@ test('Connected CRM workflows, persistence and permissions', { timeout: 120000 }
       assert.ok(backup.records.length > 10);
       assert.equal(backup.users, undefined);
     });
+    await t.test(
+      'Correction: source names, conditional details, buyer contact sync and lead conversion',
+      async () => {
+        const leadData = {
+          name: 'Exhibition opportunity',
+          companyName: 'Correction Company',
+          country: 'India',
+          status: 'New Lead',
+          source: 'Trade Exhibition',
+          exhibitionName: 'Indusfood',
+          productInterest: 'Others',
+          otherProductInterest: 'Custom ingredient',
+          contactName: 'Priyank',
+          contactDesignation: 'Purchase Manager',
+          contactCountryCode: '+91',
+          contactPhone: '9876543210',
+          contactEmail: 'priyank@example.test',
+        };
+        await create('leads', { ...leadData, exhibitionName: '' }, { expected: 400 });
+        await create('leads', { ...leadData, otherProductInterest: '' }, { expected: 400 });
+        await create('leads', { ...leadData, contactEmail: 'invalid' }, { expected: 400 });
+        const lead = await create('leads', leadData);
+        let converted = await request(`/records/leads/${lead._id}/convert`, {
+          method: 'POST',
+          body: {},
+          expected: 201,
+        });
+        assert.equal(converted.data.exhibitionName, 'Indusfood');
+        assert.equal(converted.data.contactDesignation, 'Purchase Manager');
+        const contacts = await request(`/records/contacts?buyer=${converted._id}`);
+        assert.equal(contacts.length, 1);
+        assert.equal(contacts[0].data.email, leadData.contactEmail);
+        assert.equal((await request(`/records/leads/${lead._id}`)).data.contact, contacts[0]._id);
+        converted = await update(converted, {
+          contactPhone: '9123456789',
+          category: 'Cloud Kitchen',
+        });
+        assert.equal(
+          (await request(`/records/contacts/${contacts[0]._id}`)).data.phone,
+          '9123456789',
+        );
+        assert.equal((await request(`/records/contacts?buyer=${converted._id}`)).length, 1);
+        for (const category of ['Hotel', 'Restaurant', 'Canteen'])
+          converted = await update(converted, { category });
+        for (const source of ['Instagram', 'Facebook']) {
+          const social = await create('leads', {
+            ...leadData,
+            name: source,
+            source,
+            productInterest: 'Millets',
+          });
+          assert.equal(social.data.source, source);
+          assert.equal(social.data.exhibitionName, undefined);
+          assert.equal(social.data.otherProductInterest, undefined);
+        }
+        // Old saved choices remain editable without altering historical snapshots.
+        const old = await Record.create({
+          module: 'leads',
+          code: 'LEGACY-TEST',
+          data: {
+            ...leadData,
+            source: 'Indus Food Exhibition',
+            exhibitionName: undefined,
+            productInterest: 'Mango powder',
+            otherProductInterest: undefined,
+          },
+          createdBy: admin.user._id,
+        });
+        const edited = await update(old, { notes: 'Legacy edit' });
+        assert.equal(edited.data.source, 'Trade Exhibition');
+        assert.equal(edited.data.exhibitionName, 'Indusfood');
+        assert.equal(edited.data.otherProductInterest, 'Mango powder');
+        assert.equal(edited.history[0].data.source, 'Indus Food Exhibition');
+        assert.ok(
+          (await request('/reports'))['Leads by Source'].some(
+            (row) => row.label === 'Trade Exhibition — Indusfood',
+          ),
+        );
+      },
+    );
+    await t.test(
+      'Correction: typed inquiry products survive quotation/order conversion and enforce dispatch quantities independently',
+      async () => {
+        const lines = [
+          {
+            category: 'Freeze-Dried Fruits',
+            productName: 'Mango slices',
+            quantity: 10,
+            unit: 'kg',
+            unitPrice: 20,
+          },
+          {
+            category: 'Freeze-Dried Fruits',
+            productName: 'Apple slices',
+            quantity: 4,
+            unit: 'kg',
+            unitPrice: 10,
+          },
+          {
+            category: 'Others',
+            productName: 'Custom seasoning',
+            quantity: 2,
+            unit: 'kg',
+            unitPrice: 30,
+          },
+        ];
+        const data = {
+          name: 'Category inquiry',
+          buyer: buyer._id,
+          items: lines,
+          currency: 'USD',
+          status: 'New',
+        };
+        await create(
+          'inquiries',
+          { ...data, items: [{ ...lines[0], productName: '' }] },
+          { expected: 400 },
+        );
+        await create(
+          'inquiries',
+          { ...data, items: [{ ...lines[0], category: 'Invalid' }] },
+          { expected: 400 },
+        );
+        const inquiry = await create('inquiries', data);
+        assert.equal(inquiry.data.total, 300);
+        assert.equal(inquiry.data.items[0].product, undefined);
+        let quotation = await request(`/records/inquiries/${inquiry._id}/convert`, {
+          method: 'POST',
+          body: {},
+          expected: 201,
+        });
+        quotation = await update(quotation, { status: 'Accepted' });
+        let order = await request(`/records/quotations/${quotation._id}/convert`, {
+          method: 'POST',
+          body: {},
+          expected: 201,
+        });
+        order = await update(order, { status: 'Confirmed' });
+        assert.equal(order.data.items[2].productName, 'Custom seasoning');
+        await create('dispatches', {
+          name: 'Mango partial',
+          order: order._id,
+          items: [{ ...lines[0], quantity: 6 }],
+          date: '2026-12-26',
+          status: 'Dispatched',
+        });
+        await create('dispatches', {
+          name: 'Apple full',
+          order: order._id,
+          items: [lines[1]],
+          date: '2026-12-26',
+          status: 'Dispatched',
+        });
+        await create(
+          'dispatches',
+          {
+            name: 'Mango over',
+            order: order._id,
+            items: [{ ...lines[0], quantity: 5 }],
+            date: '2026-12-26',
+            status: 'Dispatched',
+          },
+          { expected: 400 },
+        );
+        const pdf = await request(`/quotations/${quotation._id}/pdf`, { raw: true });
+        assert.equal(pdf.subarray(0, 4).toString(), '%PDF');
+      },
+    );
     await t.test('Records and session survive API and database reconnection', async () => {
       await new Promise((resolve) => server.close(resolve));
       await mongoose.disconnect();

@@ -12,7 +12,13 @@ import {
   Pencil,
   PackageCheck,
 } from 'lucide-react';
-import { modules, productSuggestions } from '../../../shared/modules.js';
+import {
+  modules,
+  productSuggestions,
+  sourceLabel,
+  normalizeBusinessData,
+  fieldVisible,
+} from '../../../shared/modules.js';
 import { api, money, today } from '../services/api.js';
 import RecordForm from '../components/RecordForm.jsx';
 import ImportDialog from '../components/ImportDialog.jsx';
@@ -313,6 +319,9 @@ export default function RecordsPage({ user, notify }) {
                           ? ` · ${r.data.priority}`
                           : ''}
                       </small>
+                      {['leads', 'buyers'].includes(module) && r.data.source && (
+                        <small>{sourceLabel(normalizeBusinessData(module, r.data))}</small>
+                      )}
                     </td>
                     <td>
                       {r.data.country ||
@@ -518,7 +527,7 @@ export function RecordDetail({ user, notify }) {
   }
   if (!record)
     return <div className={error ? 'error' : 'loading'}>{error || 'Loading record…'}</div>;
-  const d = record.data;
+  const d = normalizeBusinessData(module, record.data);
   const profileTabs =
     module === 'buyers'
       ? [
@@ -668,7 +677,7 @@ export function RecordDetail({ user, notify }) {
           <div className="detail-body">
             <dl className="detail-grid">
               {config.fields
-                .filter((f) => !['items', 'receipts'].includes(f.type))
+                .filter((f) => !['items', 'receipts'].includes(f.type) && fieldVisible(f, d))
                 .map((f) => (
                   <div key={f.name}>
                     <dt>{f.label}</dt>
@@ -691,6 +700,8 @@ export function RecordDetail({ user, notify }) {
                         ) : (
                           'No'
                         )
+                      ) : f.name === 'source' ? (
+                        sourceLabel(d) || '—'
                       ) : (
                         String(d[f.name] || '—')
                       )}
@@ -703,8 +714,8 @@ export function RecordDetail({ user, notify }) {
                 <table>
                   <thead>
                     <tr>
-                      <th>Product</th>
-                      <th>Variant</th>
+                      <th>{module === 'inquiries' ? 'Product category' : 'Product'}</th>
+                      <th>{module === 'inquiries' ? 'Product name' : 'Variant'}</th>
                       <th>Quantity</th>
                       <th>Unit price</th>
                       <th>Amount</th>
@@ -714,9 +725,15 @@ export function RecordDetail({ user, notify }) {
                     {d.items.map((line, i) => (
                       <tr key={i}>
                         <td>
-                          <Link to={`/records/products/${line.product}`}>{line.productName}</Link>
+                          {module === 'inquiries' ? (
+                            line.category
+                          ) : line.product ? (
+                            <Link to={`/records/products/${line.product}`}>{line.productName}</Link>
+                          ) : (
+                            line.productName
+                          )}
                         </td>
-                        <td>{line.variant || '—'}</td>
+                        <td>{module === 'inquiries' ? line.productName : line.variant || '—'}</td>
                         <td>
                           {line.quantity} {line.unit}
                         </td>

@@ -31,6 +31,10 @@ For the built app, run `npm start` and open **http://localhost:4444**. The serve
 
 ## Main workflows
 
+- Leads and Buyers support Instagram, Facebook, and Trade Exhibition with a required exhibition name. The source is displayed as, for example, `Trade Exhibition — SIAL`.
+- Enter a contact name, designation, country code, mobile and email directly in Lead/Buyer forms. Buyer inline details create a linked contact, and edits to those buyer fields update that contact. Other contacts can still be added through the company profile.
+- Lead product interest uses the requested category dropdown; Others reveals a required product-name field. Inquiry lines use Product category and a typed Product name, including custom products under Others. These products carry through quotations, orders and dispatches without adding unconfirmed items to the Product Master.
+
 - Lead → **Convert to buyer** reuses an existing company where possible. Open the buyer and choose **Add inquiry**; company details are already linked.
 - Inquiry → **Create quotation** carries across buyer, products and target prices. Confirm actual prices before sending.
 - Edit a quotation to record its negotiated price and status. Every update preserves the previous revision. Download its PDF to print or send using your usual email tool. Marking it Sent records business status; it does not send email.
